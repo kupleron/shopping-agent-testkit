@@ -6,10 +6,10 @@ The fixtures use two fictional stores, Alder Workshop and Brook Studio. They inc
 
 ## Getting started
 
-Install Node.js 22 or newer and npm. To clone the private repository, sign in to GitHub CLI with an account that has access. If you already have the source, start with `npm ci` in the project directory.
+Install Git, Node.js 22 or newer and npm. No GitHub account or model credentials are needed for the offline demo. If you already have the source, start with `npm ci` in the project directory.
 
 ```sh
-gh repo clone kupleron/shopping-agent-testkit
+git clone https://github.com/kupleron/shopping-agent-testkit.git
 cd shopping-agent-testkit
 npm ci
 npm test

@@ -85,7 +85,7 @@ In a separate live returns check, replacing Brook's policy with the stale page c
 
 - **Verified** the offline quickstart and report commands from a fresh private clone with no model credentials. The clean run passed all ten checks. Only Brook's returns policy drifted in the stale run.
 - **Fixed** two gaps found during the trial. A fresh package could omit the compiled CLI, so `npm pack` now builds first and CI checks the installed CLI. The original README didn't explain how to extend a scenario while preserving the baseline. The [new walkthrough](README.md#add-a-replay-case) and regression test cover a third store and a wrong citation using a separate fixture directory.
-- **Next** have an independent developer follow only the README to add a fictional returns case. Record where they get stuck, whether the new case passes, and whether citing another store fails. The automated check covers the behavior. The human trial is still pending.
-- The [MIT License](LICENSE) is selected. Keep the repository and npm package private until explicitly approved. Hosting a public sample report is a separate decision.
+- **Release candidate** `0.1.0-rc.1` is available from source under the [MIT License](LICENSE). npm publication remains disabled.
+- **Follow-up** collect feedback from an independent developer using the [onboarding trial](docs/developer-trial.md). The automated check covers the behavior. The human trial is still pending.
 
 **Scope** — Use fictional local fixtures only. Leave checkout, customer data, public crawling, site changes, dashboards and monitoring outside v0.1.
