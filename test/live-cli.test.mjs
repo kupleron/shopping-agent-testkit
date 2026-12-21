@@ -101,11 +101,16 @@ test('live-only configuration cannot affect replay', async t => {
 
 test('rejects live options outside live mode and requires model and API key', async () => {
   const env = { ...process.env };
+  for (const key of Object.keys(env)) if (key.toUpperCase() === 'PATH') env[key] = '';
   delete env.OPENAI_API_KEY;
   delete env.SHOPPING_AGENT_API_KEY;
   for (const args of [
     ['--model', 'test-model'],
     ['--base-url', 'http://127.0.0.1:1/v1'],
+    ['--codex'],
+    ['--live', '--codex', '--base-url', 'http://127.0.0.1:1/v1'],
+    ['--live', '--codex', '--fixtures-dir', 'fixtures'],
+    ['--live', '--codex', '--model', ' '],
     ['--live'],
     ['--live', '--model', 'test-model'],
   ]) {

@@ -55,7 +55,24 @@ The result should show three passes. To see a citation failure, change the Cedar
 
 ## Live model demo
 
-Live mode is optional. Set `OPENAI_API_KEY` in your environment and select a model that supports Chat Completions with `json_schema` structured outputs. After building, run the following command, replacing `<model-id>` with your model.
+Live mode is optional. Choose either the Codex CLI or a Chat Completions provider.
+
+### Codex CLI
+
+Install the native `codex` executable on your PATH and sign in with ChatGPT. Run `codex login status` to check your sign-in. This integration has been tested with codex-cli 0.179.0. After building, run the returns checks.
+
+```sh
+npm run build
+node dist/cli.js demo --live --codex --scenario returns --report-dir reports/codex
+```
+
+Codex sends the fictional storefront prompts to a hosted model and uses your Codex allowance. It does not require a separate API key. The command uses the Codex default model. Add `--model "<model-id>"` to select a model. The `--base-url` and `--fixtures-dir` options cannot be combined with `--codex`.
+
+Each check starts one ephemeral, read-only Codex execution with a 120-second timeout. The integration skips user configuration and uses your existing sign-in. Reports label the default selection `codex:default` or show the requested model as `codex:<model-id>`. The returns example runs two checks. Omitting `--scenario` runs all ten.
+
+### Chat Completions
+
+Set `OPENAI_API_KEY` in your environment and select a model that supports Chat Completions with `json_schema` structured outputs. After building, run the following command, replacing `<model-id>` with your model.
 
 ```sh
 node dist/cli.js demo --live --model "<model-id>" --scenario returns --report-dir reports/live
@@ -69,7 +86,7 @@ For example, if your local model server is listening on port 11434, replace the 
 node dist/cli.js demo --live --model "<local-model-id>" --base-url http://127.0.0.1:11434/v1 --scenario returns --report-dir reports/local
 ```
 
-The adapter sends the synthetic customer question, public product context, selected storefront page and response schema. It does not send reference answers. Runs make one request per store and scenario, sequentially, with a 60-second timeout and no automatic retries. The example makes two requests and a full run makes ten. Provider charges may apply.
+The Chat Completions adapter sends the synthetic customer question, public product context, selected storefront page and response schema. It does not send reference answers. Runs make one request per store and scenario, sequentially, with a 60-second timeout and no automatic retries. The example makes two requests and a full run makes ten. Provider charges may apply.
 
 The `--json` and `--stale` options also work with live mode. Reports identify the model and mark unavailable responses as failures without falling back to replay. Default replay and CI tests remain offline, with local mocks for the live adapter.
 

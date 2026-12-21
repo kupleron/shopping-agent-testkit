@@ -75,7 +75,9 @@ The GitHub Actions workflow in `.github/workflows/replay.yml` runs the `Replay c
 
 ## 7. Live model adapter
 
-The opt-in adapter uses Chat Completions structured outputs and the same scoring contract. Replay remains the default and the merge gate. See the [live model demo](README.md#live-model-demo) for configuration, request counts and endpoint requirements.
+The opt-in adapters use Chat Completions structured outputs or the Codex CLI with the same scoring contract. Replay remains the default and the merge gate. See the [live model demo](README.md#live-model-demo) for configuration and request counts.
+
+Both clean returns checks passed in a live run with Codex CLI 0.179.0 using its default model. Each answer cited the correct store's policy. This trial covered only the returns scenario.
 
 ## 8. Validate before release
 
