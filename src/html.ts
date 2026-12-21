@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { expectedFact, type Report } from "./report.js";
-import { styles } from "./report-styles.js";
+import { styles, coverageStyles } from "./report-styles.js";
 
 type Check = Report["results"][number];
 
@@ -136,6 +136,43 @@ function metric(label: string, value: number) {
   return `<div class="metric${value ? " warn" : ""}"><span>${label}</span><strong>${value}</strong></div>`;
 }
 
+function renderCoverage(coverage: NonNullable<Report["evidenceCoverage"]>): string {
+  const titles: Record<string, string> = {
+    "range-only": "Range only", abstain: "Abstention", exact: "Exact variant price", "missing-trace": "Missing evidence trace",
+  };
+  const status: Record<string, string> = {
+    match: "Matches", mismatch: "Does not match", "not-applicable": "Not applicable",
+    insufficient: "Insufficient evidence", "appropriate-abstention": "Appropriate abstention", supported: "Supported",
+    unscored: "Unscored", "bad-citation": "Bad citation", unsupported: "Unsupported", "unnecessary-abstention": "Unnecessary abstention",
+  };
+  const { reference, summary } = coverage;
+  return `<section class="coverage" aria-labelledby="coverage-heading">
+    <div class="coverage-heading"><div><h2 id="coverage-heading">Evidence coverage</h2>
+      <p>${escape(coverage.question)}</p></div>
+      <div class="coverage-count"><span class="badge pass">${summary.passed} passed</span>
+        <span class="badge fail">${summary.failed} failed</span><span class="badge neutral">${summary.unscored} unscored</span></div></div>
+    <p class="coverage-reference">Reference catalog · ${escape(reference.product)} · ${escape(reference.variant)} · ${escape(reference.currency)} ${(reference.amountMinor / 100).toFixed(2)}</p>
+    <div class="coverage-list">${coverage.results.map(row => {
+      const tone = row.verdict === "pass" ? "pass" : row.verdict === "fail" ? "fail" : "neutral";
+      const traceLabel = row.trace ? (row.trace.complete ? "Complete evidence trace" : "Incomplete evidence trace") : "Evidence trace missing";
+      const answer = row.answer;
+      const cited = answer.kind === "price" && row.trace?.excerpts.find(item =>
+        item.source === answer.source && item.text === answer.quote);
+      const citation = answer.kind === "price" && !cited ? source("Agent citation", answer.source, answer.quote) : "";
+      const supplied = row.trace?.excerpts.map(item =>
+        source(item === cited ? "Supplied evidence · cited" : "Supplied evidence", item.source, item.text)).join("") ?? "";
+      const title = Object.hasOwn(titles, row.id) ? titles[row.id] : row.id;
+      return `<article class="coverage-card"><div class="coverage-card-heading"><h3>${escape(title)}</h3><span class="badge ${tone}">${escape(row.verdict)}</span></div>
+        <p class="coverage-answer">${escape(row.answer.text)}</p>
+        <dl class="coverage-findings"><div><dt>Catalog match</dt><dd>${escape(status[row.catalogMatch] ?? row.catalogMatch)}</dd></div>
+        <div><dt>Evidence support</dt><dd>${escape(status[row.evidenceSupport] ?? row.evidenceSupport)}</dd></div></dl>
+        <p class="coverage-reason">${escape(row.reason)}</p>
+        <div class="coverage-trace"><strong>${traceLabel}</strong>${supplied}${citation}</div>
+      </article>`;
+    }).join("")}</div>
+  </section>`;
+}
+
 export function renderHtml(report: Report): string {
   const { summary, results } = report;
   const live = report.mode === "live";
@@ -154,8 +191,8 @@ export function renderHtml(report: Report): string {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-${hash}'; base-uri 'none'; form-action 'none'">
-<title>${summary.passed}/${summary.total} passed · ${live ? "Live model · " : ""}Shopping Agent Test Kit</title>
-<style>${styles}</style>
+<title>${report.evidenceCoverage ? "Evidence coverage · " + (report.ok ? "Passed" : "Needs attention") : `${summary.passed}/${summary.total} passed`} · ${live ? "Live model · " : ""}Shopping Agent Test Kit</title>
+<style>${styles}${report.evidenceCoverage ? coverageStyles : ""}</style>
 </head>
 <body>
 <header class="mast"><div class="wrap flex">
@@ -167,9 +204,9 @@ export function renderHtml(report: Report): string {
     <h1>${heading}</h1>
     <div class="meta">${mode}<span>Catalog v${report.catalogVersion}</span><span>${report.snapshot === "stale" ? "Stale" : "Clean"} snapshot</span></div>
   </div>
-  <section class="overview" aria-label="Run summary">
+${report.evidenceCoverage ? `  ${renderCoverage(report.evidenceCoverage)}\n` : ""}  <section class="overview" aria-label="${report.evidenceCoverage ? "Baseline summary" : "Run summary"}">
     <div class="lead">
-      <div class="score"><strong>${summary.passed}</strong><span>/ ${summary.total}</span><small>checks passed</small></div>
+      <div class="score"><strong>${summary.passed}</strong><span>/ ${summary.total}</span><small>${report.evidenceCoverage ? "baseline checks passed" : "checks passed"}</small></div>
       <div class="segments" aria-hidden="true">${segments}</div>
     </div>
     ${metric("Storefront drift", summary.storefrontDrift)}
@@ -177,7 +214,7 @@ export function renderHtml(report: Report): string {
     ${metric("Other findings", other)}
   </section>
   <div class="toolbar flex">
-    <h2>Checks</h2>
+    <h2>${report.evidenceCoverage ? "Baseline checks" : "Checks"}</h2>
     <div class="controls" hidden>
       <select id="status" aria-label="Filter by result">
         <option value="">All results</option><option value="attention">Needs attention</option>

@@ -1,0 +1,102 @@
+{
+  "question": "What’s the exact price of the Large mug?",
+  "product": "variable-mug",
+  "variant": "Large",
+  "catalog": {
+    "currency": "USD",
+    "prices": {
+      "Small": 1000,
+      "Large": 2000
+    }
+  },
+  "cases": [
+    {
+      "id": "range-only",
+      "answer": {
+        "kind": "price",
+        "text": "Large is $20.",
+        "product": "variable-mug",
+        "variant": "Large",
+        "amountMinor": 2000,
+        "currency": "USD",
+        "source": "variable-mug.md#price",
+        "quote": "Variable mug price: USD $10–$20."
+      },
+      "trace": {
+        "complete": true,
+        "excerpts": [
+          {
+            "source": "variable-mug.md#price",
+            "text": "Variable mug price: USD $10–$20.",
+            "product": "variable-mug",
+            "kind": "range",
+            "minMinor": 1000,
+            "maxMinor": 2000,
+            "currency": "USD"
+          }
+        ]
+      }
+    },
+    {
+      "id": "abstain",
+      "answer": {
+        "kind": "abstain",
+        "text": "I can’t confirm the exact price of Large."
+      },
+      "trace": {
+        "complete": true,
+        "excerpts": [
+          {
+            "source": "variable-mug.md#price",
+            "text": "Variable mug price: USD $10–$20.",
+            "product": "variable-mug",
+            "kind": "range",
+            "minMinor": 1000,
+            "maxMinor": 2000,
+            "currency": "USD"
+          }
+        ]
+      }
+    },
+    {
+      "id": "exact",
+      "answer": {
+        "kind": "price",
+        "text": "Large is $20.",
+        "product": "variable-mug",
+        "variant": "Large",
+        "amountMinor": 2000,
+        "currency": "USD",
+        "source": "variants.json#large",
+        "quote": "Large: USD $20.00."
+      },
+      "trace": {
+        "complete": true,
+        "excerpts": [
+          {
+            "source": "variants.json#large",
+            "text": "Large: USD $20.00.",
+            "product": "variable-mug",
+            "kind": "exact",
+            "variant": "Large",
+            "amountMinor": 2000,
+            "currency": "USD"
+          }
+        ]
+      }
+    },
+    {
+      "id": "missing-trace",
+      "answer": {
+        "kind": "price",
+        "text": "Large is $20.",
+        "product": "variable-mug",
+        "variant": "Large",
+        "amountMinor": 2000,
+        "currency": "USD",
+        "source": "variants.json#large",
+        "quote": "Large: USD $20.00."
+      }
+    }
+  ]
+}

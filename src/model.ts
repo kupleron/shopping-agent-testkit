@@ -1,3 +1,5 @@
+import type { EvidenceCoverage } from "./coverage.js";
+
 export interface Claim {
   field: string;
   sku?: string;
@@ -112,4 +114,5 @@ export interface Run {
   catalogVersion: number;
   snapshot: Snapshot;
   results: Result[];
+  evidenceCoverage?: EvidenceCoverage;
 }

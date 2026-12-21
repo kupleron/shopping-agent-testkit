@@ -21,8 +21,10 @@
     "prepack": "npm run build",
     "demo": "npm run build && node dist/cli.js demo",
     "demo:stale": "npm run build && node dist/cli.js demo --stale",
+    "demo:coverage": "npm run build && node dist/cli.js demo --evidence-coverage",
     "report": "npm run build && node dist/cli.js demo --report-dir reports/clean",
     "report:stale": "npm run build && node dist/cli.js demo --stale --report-dir reports/stale",
+    "report:coverage": "npm run build && node dist/cli.js demo --evidence-coverage --report-dir reports/coverage",
     "ci:replay": "npm run build && node scripts/ci-replay.mjs",
     "test": "npm run build && node --test test/*.test.mjs"
   },

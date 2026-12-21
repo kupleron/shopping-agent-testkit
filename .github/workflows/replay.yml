@@ -34,7 +34,7 @@ jobs:
       - name: Run tests
         run: node --test test/*.test.mjs
 
-      - name: Generate and verify both snapshots
+      - name: Verify clean, stale and evidence coverage reports
         id: reports
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: node scripts/ci-replay.mjs
@@ -50,6 +50,20 @@ jobs:
           test "$status" -eq 1
           cmp clean.json "$GITHUB_WORKSPACE/reports/clean/report.json"
           cmp stale.json "$GITHUB_WORKSPACE/reports/stale/report.json"
+          status=0
+          "$cli" demo --evidence-coverage --json > coverage.json || status=$?
+          test "$status" -eq 1
+          cmp coverage.json "$GITHUB_WORKSPACE/reports/coverage/report.json"
+
+      - name: Upload evidence coverage report
+        if: ${{ !cancelled() && steps.reports.outcome != 'skipped' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: replay-coverage
+          path: |
+            reports/coverage/report.html
+            reports/coverage/report.json
+          if-no-files-found: error
 
       - name: Upload clean reports
         if: ${{ !cancelled() && steps.reports.outcome != 'skipped' }}

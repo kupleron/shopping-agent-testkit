@@ -89,3 +89,9 @@ In a separate live returns check, replacing Brook's policy with the stale page c
 - **Follow-up** collect feedback from an independent developer using the [onboarding trial](docs/developer-trial.md). The automated check covers the behavior. The human trial is still pending.
 
 **Scope** — Use fictional local fixtures only. Leave checkout, customer data, public crawling, site changes, dashboards and monitoring outside v0.1.
+
+## Evidence Coverage — v0.2 target
+
+The opt-in offline coverage examples compare an exact variant price with the catalog and with the evidence supplied to the agent. A range alone cannot establish the price of a particular variant. The report distinguishes an unsupported answer, an appropriate abstention, an answer supported by a matching variant record, and a missing evidence trace. See [Evidence Coverage](README.md#evidence-coverage) for commands and limitations.
+
+**Post-merge feedback** — Use the [report review exercise](docs/evidence-review.md) to find out whether a reviewer can choose a next action from one finding. Independent human feedback is pending.

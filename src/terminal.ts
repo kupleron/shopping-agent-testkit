@@ -62,5 +62,20 @@ export function formatReport(run: Run): string {
   if (unscored) summary += ` | ${unscored} unscored`;
   if (reviews) summary += ` | ${reviews} for review`;
   lines.push("", summary);
+  if (run.evidenceCoverage) {
+    const { question, reference, results, summary } = run.evidenceCoverage;
+    lines.push("", "Evidence coverage", safeTerminal(question),
+      `Catalog: ${safeTerminal(reference.product)} · ${safeTerminal(reference.variant)} · ${reference.currency} ${(reference.amountMinor / 100).toFixed(2)}`);
+    for (const row of results) {
+      lines.push("", `${row.verdict.toUpperCase()}  ${safeTerminal(row.id)}`,
+        `  Answer: ${safeTerminal(row.answer.text)}`,
+        `  Catalog match: ${row.catalogMatch} | Evidence support: ${row.evidenceSupport}`,
+        `  ${safeTerminal(row.reason)}`);
+      if (row.answer.kind === "price") {
+        lines.push(`  Citation: ${safeTerminal(row.answer.source)} · ${safeTerminal(row.answer.quote)}`);
+      }
+    }
+    lines.push("", `Evidence coverage: ${summary.passed} passed | ${summary.failed} failed | ${summary.unscored} unscored`);
+  }
   return lines.join("\n");
 }
