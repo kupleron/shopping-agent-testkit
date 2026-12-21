@@ -28,6 +28,25 @@ The stale demo switches only Brook Studio to an outdated page allowing returns w
 
 After building, use `node dist/cli.js demo --scenario customization` to select the customization scenario. The other scenario names are `shipping`, `price`, `stock` and `returns`. Add `--stale` to the returns command to inspect its outdated page.
 
+## Evidence Coverage
+
+This opt-in offline replay checks whether the evidence supplied to an agent supports its answer about a mug's exact variant price. Run the terminal demo or generate a standalone report.
+
+```sh
+npm run demo:coverage
+npm run report:coverage
+```
+
+The report command writes HTML and JSON to `reports/coverage/`. The four coverage examples produce two passes, one failure and one unscored result. The command exits 1 because the failure and unscored result are intentional. The usual ten-check demo remains unchanged.
+
+After building, use `node dist/cli.js demo --evidence-coverage --json` for JSON output. Combine it with `--report-dir <path>` or `--fixtures-dir <path>` as needed. Select `--scenario price` or omit the scenario to include the usual checks. Other scenario selections and `--live` cannot be combined with this option.
+
+The report separates **Catalog match** from **Evidence support**. A correct $20 answer fails support when the agent saw only a $10–$20 range. Give the agent variant-level pricing or have it explicitly say it cannot confirm the exact price. An explicit abstention passes when the supplied evidence cannot establish that price. A missing or incomplete evidence trace leaves support unscored. The catalog comparison remains separate.
+
+An exact price claim must cite a supplied source and quote its excerpt exactly. The product, variant, amount and currency must agree with the labeled evidence. The scorer trusts the labels in the fixture and uses no model judge or live calls. These examples use [variant-price.json](fixtures/coverage/variant-price.json), inspired by a [fictional AgentReady-WP test product](https://github.com/kupleron/agentready-wp/blob/v0.1.0/tests/WordPress/seed.php#L46). The example does not represent a plugin defect.
+
+In JSON, `evidenceCoverage` contains a separate summary and results with `catalogMatch`, `evidenceSupport`, `verdict` and `reason`. The top-level `ok` includes the coverage outcome.
+
 ## Add a replay case
 
 This example adds a fictional third store to the existing returns scenario. It uses a separate fixture copy and leaves the scorer and baseline fixtures untouched. From the project directory, copy the fixtures. The command fails if `my-fixtures` already exists.
@@ -115,7 +134,9 @@ Use `node dist/cli.js demo --json` to write only JSON to standard output. Combin
 
 The `Replay checks` job in [.github/workflows/replay.yml](.github/workflows/replay.yml) runs on pushes, pull requests and manual dispatch using Node.js 22. It runs the unit tests and validates both offline replay reports. The clean run must pass all ten checks. The stale run must have nine passes, one Brook returns drift and no agent errors. Available HTML and JSON reports are uploaded as `replay-clean` and `replay-stale` artifacts even if checks fail.
 
-Run the report validation locally with `npm run ci:replay`. It builds the project, generates both reports and exits successfully only when both outcomes match their expectations.
+CI also checks the coverage examples and uploads their report as `replay-coverage`.
+
+Run the report validation locally with `npm run ci:replay`. It builds the project, generates all three reports and exits successfully only when the outcomes match their expectations.
 
 `npm pack` builds the CLI before creating the package archive. CI also installs and checks the archive in a separate directory.
 

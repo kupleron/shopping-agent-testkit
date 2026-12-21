@@ -1,4 +1,5 @@
 import { extractEvidence, loadCases, readFixture, replay, type Reader } from "./fixtures.js";
+import { evaluateCoverage } from "./coverage.js";
 import {
   LiveAdapterError,
   scenarios,
@@ -19,6 +20,7 @@ interface Options {
 
 interface ReplayOptions extends Options {
   adapter?: (request: AgentRequest) => Response;
+  evidenceCoverage?: boolean;
 }
 
 interface LiveOptions extends Options {
@@ -86,6 +88,13 @@ function scoreCase({ context, input }: PreparedCase): Result {
 
 export function runDemo(snapshot: Snapshot = "clean", options: ReplayOptions = {}): Run {
   const { read = readFixture, scenario, adapter } = options;
+  if (options.evidenceCoverage && scenario && scenario !== "price") {
+    throw new Error("--evidence-coverage requires the full demo or --scenario price.");
+  }
+  // These labeled replays are separate from the storefront requests sent to adapters.
+  const coverage = options.evidenceCoverage
+    ? evaluateCoverage(JSON.parse(read("coverage/variant-price.json")))
+    : undefined;
   const { catalogVersion, cases } = loadCases(read, scenario ? [scenario] : scenarios);
   const results = cases.map(item => {
     const prepared = prepareCase(item, snapshot, read);
@@ -101,7 +110,7 @@ export function runDemo(snapshot: Snapshot = "clean", options: ReplayOptions = {
     }
     return scoreCase(prepared);
   });
-  return { mode: "replay", catalogVersion, snapshot, results };
+  return { mode: "replay", catalogVersion, snapshot, results, ...(coverage && { evidenceCoverage: coverage }) };
 }
 
 export async function runLive(snapshot: Snapshot, options: LiveOptions): Promise<Run> {

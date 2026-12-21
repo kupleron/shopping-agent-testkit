@@ -19,13 +19,14 @@ if (args.length === 1 && (args[0] === "--version" || args[0] === "-v")) {
   console.log(`shopping-agent-testkit ${packageJson.version}
 
 Usage: shopping-agent-testkit demo [--scenario ${scenarios.join("|")}] [--stale]
-                                  [--json] [--report-dir <path>]
+                                  [--json] [--report-dir <path>] [--evidence-coverage]
                                   [--fixtures-dir <path> | --live --model <id> [--base-url <url>]
                                    | --live --codex [--model <id>]]
        shopping-agent-testkit --help | --version
 
 Replay returns, stock, price, shipping and customization questions against two local storefronts.
 Use --scenario to run just one question.
+Use --evidence-coverage to add four offline variant price cases to the full or price demo (exit 1).
 Use --fixtures-dir to replay a local fixture directory in place of the built-in fixtures.
 Use --stale to demonstrate one outdated Brook Studio policy (exit 1).
 Use --json for machine-readable output on stdout.
@@ -41,6 +42,7 @@ Use --live --codex to run the signed-in Codex CLI once per check (uses Codex all
         stale: { type: "boolean" }, scenario: { type: "string" },
         json: { type: "boolean" }, "report-dir": { type: "string" },
         "fixtures-dir": { type: "string" },
+        "evidence-coverage": { type: "boolean" },
         live: { type: "boolean" }, codex: { type: "boolean" },
         model: { type: "string" }, "base-url": { type: "string" },
       },
@@ -54,6 +56,9 @@ Use --live --codex to run the signed-in Codex CLI once per check (uses Codex all
     const fixtures = values["fixtures-dir"];
     if (fixtures !== undefined && !fixtures.trim()) throw new Error("--fixtures-dir requires a directory.");
     if (fixtures && values.live) throw new Error("--fixtures-dir is only available for offline replay.");
+    if (values["evidence-coverage"] && values.live) {
+      throw new Error("--evidence-coverage is only available for offline replay.");
+    }
     if (values.codex && !values.live) throw new Error("--codex requires --live.");
     if (values.codex && values["base-url"] !== undefined) throw new Error("--codex cannot be used with --base-url.");
     if (!values.live && (values.model !== undefined || values["base-url"] !== undefined)) {
@@ -67,6 +72,7 @@ Use --live --codex to run the signed-in Codex CLI once per check (uses Codex all
       ? await runLive(snapshot, { scenario, ...provider })
       : runDemo(snapshot, {
           scenario,
+          evidenceCoverage: values["evidence-coverage"],
           read: fixtures ? path => readFileSync(join(fixtures, path), "utf8") : undefined,
         });
     const report = buildReport(run);

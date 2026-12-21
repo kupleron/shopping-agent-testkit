@@ -23,9 +23,10 @@ export function buildReport(run: Run) {
     ...(run.model === undefined ? {} : { model: run.model }),
     catalogVersion: run.catalogVersion,
     snapshot: run.snapshot,
-    ok: summary.passed === summary.total,
+    ok: summary.passed === summary.total && (run.evidenceCoverage?.ok ?? true),
     summary,
     results: run.results.map(result => ({ ...result, passed: passed(result) })),
+    ...(run.evidenceCoverage && { evidenceCoverage: run.evidenceCoverage }),
   };
 }
 
