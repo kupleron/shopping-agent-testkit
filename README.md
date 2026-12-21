@@ -30,6 +30,8 @@ After building, use `node dist/cli.js demo --scenario customization` to select t
 
 ## Evidence Coverage
 
+Taking part in the [report review](docs/evidence-review.md)? Start there before reading the examples below.
+
 This opt-in offline replay checks whether the evidence supplied to an agent supports its answer about a mug's exact variant price. Run the terminal demo or generate a standalone report.
 
 ```sh

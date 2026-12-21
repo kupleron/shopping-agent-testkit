@@ -94,4 +94,4 @@ In a separate live returns check, replacing Brook's policy with the stale page c
 
 The opt-in offline coverage examples compare an exact variant price with the catalog and with the evidence supplied to the agent. A range alone cannot establish the price of a particular variant. The report distinguishes an unsupported answer, an appropriate abstention, an answer supported by a matching variant record, and a missing evidence trace. See [Evidence Coverage](README.md#evidence-coverage) for commands and limitations.
 
-Ask an independent reviewer to inspect the report and choose whether each finding calls for better product data or different agent behavior. This review is pending.
+**Post-merge feedback** — Use the [report review exercise](docs/evidence-review.md) to find out whether a reviewer can choose a next action from one finding. Independent human feedback is pending.
