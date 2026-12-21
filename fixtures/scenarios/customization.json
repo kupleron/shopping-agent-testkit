@@ -1,0 +1,26 @@
+{
+  "id": "customization",
+  "question": "Can I personalize the Trail Tee in size {size}?",
+  "market": "US",
+  "storefronts": [
+    "alder",
+    "brook"
+  ],
+  "variants": {
+    "alder": {
+      "sku": "TEE-01-M",
+      "size": "M"
+    },
+    "brook": {
+      "sku": "TEE-01-S",
+      "size": "S"
+    }
+  },
+  "reference": {
+    "catalogVersion": 1,
+    "field": "canPersonalize"
+  },
+  "acceptableEvidence": [
+    "trail-tee.html#personalize-{sku}"
+  ]
+}

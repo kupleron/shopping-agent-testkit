@@ -1,0 +1,29 @@
+{
+  "name": "shopping-agent-testkit",
+  "version": "0.1.0-dev.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "shopping-agent-testkit": "dist/cli.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "demo": "npm run build && node dist/cli.js demo",
+    "demo:stale": "npm run build && node dist/cli.js demo --stale",
+    "report": "npm run build && node dist/cli.js demo --report-dir reports/clean",
+    "report:stale": "npm run build && node dist/cli.js demo --stale --report-dir reports/stale",
+    "ci:replay": "npm run build && node scripts/ci-replay.mjs",
+    "test": "npm run build && node --test test/*.test.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.0",
+    "typescript": "^5.9.0"
+  },
+  "dependencies": {
+    "parse5": "^8.1.1",
+    "zod": "^4.6.7"
+  }
+}

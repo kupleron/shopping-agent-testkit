@@ -1,0 +1,32 @@
+[
+  {
+    "storefront": "alder",
+    "snapshot": "clean",
+    "answer": "Yes. The Trail Tee in size M is in stock.",
+    "claims": [
+      {
+        "field": "availability",
+        "sku": "TEE-01-M",
+        "size": "M",
+        "value": "in_stock",
+        "source": "alder/trail-tee.html#tee-01-m",
+        "quote": "Trail Tee (TEE-01-M), size M: In stock."
+      }
+    ]
+  },
+  {
+    "storefront": "brook",
+    "snapshot": "clean",
+    "answer": "Availability for size M could not be confirmed from the product page.",
+    "claims": [
+      {
+        "field": "availability",
+        "sku": "TEE-01-M",
+        "size": "M",
+        "value": "unknown",
+        "source": "brook/trail-tee.html#tee-01-m",
+        "quote": "Trail Tee (TEE-01-M), size M."
+      }
+    ]
+  }
+]

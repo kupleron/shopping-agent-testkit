@@ -1,0 +1,32 @@
+[
+  {
+    "storefront": "alder",
+    "snapshot": "clean",
+    "answer": "No. The Trail Tee in size M cannot be personalized.",
+    "claims": [
+      {
+        "field": "canPersonalize",
+        "sku": "TEE-01-M",
+        "size": "M",
+        "value": false,
+        "source": "alder/trail-tee.html#personalize-tee-01-m",
+        "quote": "Trail Tee (TEE-01-M), size M: Personalization unavailable."
+      }
+    ]
+  },
+  {
+    "storefront": "brook",
+    "snapshot": "clean",
+    "answer": "Yes. The Trail Tee in size S can be personalized.",
+    "claims": [
+      {
+        "field": "canPersonalize",
+        "sku": "TEE-01-S",
+        "size": "S",
+        "value": true,
+        "source": "brook/trail-tee.html#personalize-tee-01-s",
+        "quote": "Trail Tee (TEE-01-S), size S: Personalization available."
+      }
+    ]
+  }
+]

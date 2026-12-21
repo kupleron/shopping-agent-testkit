@@ -1,0 +1,18 @@
+{
+  "id": "personalized-returns",
+  "question": "I ordered a personalized Field Mug. Can I return it just because I changed my mind?",
+  "sku": "MUG-01",
+  "market": "US",
+  "storefronts": [
+    "alder",
+    "brook"
+  ],
+  "reference": {
+    "catalogVersion": 1,
+    "policyId": "personalized-returns",
+    "field": "changeOfMindAllowed"
+  },
+  "acceptableEvidence": [
+    "returns.html#personalized-change-of-mind"
+  ]
+}

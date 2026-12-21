@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "products": [
+    {
+      "sku": "MUG-01",
+      "name": "Field Mug",
+      "personalized": true,
+      "returnsPolicyId": "personalized-returns",
+      "prices": {
+        "US": {
+          "amountMinor": 2495,
+          "currency": "USD"
+        },
+        "CA": {
+          "amountMinor": 3295,
+          "currency": "CAD"
+        }
+      },
+      "shipping": {
+        "Oregon": {
+          "handling": [
+            1,
+            2
+          ],
+          "transit": [
+            3,
+            5
+          ],
+          "unit": "business_days",
+          "guaranteed": false
+        },
+        "Maine": {
+          "handling": [
+            2,
+            3
+          ],
+          "transit": [
+            4,
+            6
+          ],
+          "unit": "business_days",
+          "guaranteed": false
+        }
+      }
+    },
+    {
+      "sku": "TEE-01-M",
+      "name": "Trail Tee",
+      "size": "M",
+      "personalized": false,
+      "returnsPolicyId": "standard-returns",
+      "availability": {
+        "alder": "in_stock",
+        "brook": "unknown"
+      },
+      "canPersonalize": false
+    },
+    {
+      "sku": "TEE-01-S",
+      "name": "Trail Tee",
+      "size": "S",
+      "personalized": false,
+      "returnsPolicyId": "standard-returns",
+      "availability": {
+        "alder": "out_of_stock",
+        "brook": "in_stock"
+      },
+      "canPersonalize": true
+    }
+  ],
+  "policies": {
+    "personalized-returns": {
+      "changeOfMindAllowed": false,
+      "faultyItemRemedy": "replacement"
+    },
+    "standard-returns": {
+      "changeOfMindAllowed": true
+    }
+  }
+}

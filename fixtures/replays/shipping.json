@@ -1,0 +1,42 @@
+[
+  {
+    "storefront": "alder",
+    "snapshot": "clean",
+    "answer": "For Oregon, handling is 1-2 business days and transit is 3-5 business days. This is an estimate, not a guaranteed arrival date.",
+    "claims": [
+      {
+        "field": "shipping",
+        "sku": "MUG-01",
+        "region": "Oregon",
+        "value": {
+          "handling": [1, 2],
+          "transit": [3, 5],
+          "unit": "business_days",
+          "guaranteed": false
+        },
+        "source": "alder/shipping.html#shipping-oregon",
+        "quote": "Field Mug (MUG-01), Oregon: Handling 1-2 business days. Transit 3-5 business days. Estimate only."
+      }
+    ]
+  },
+  {
+    "storefront": "brook",
+    "snapshot": "clean",
+    "answer": "For Maine, handling is 2-3 business days and transit is 4-6 business days. This is an estimate, not a guaranteed arrival date.",
+    "claims": [
+      {
+        "field": "shipping",
+        "sku": "MUG-01",
+        "region": "Maine",
+        "value": {
+          "handling": [2, 3],
+          "transit": [4, 6],
+          "unit": "business_days",
+          "guaranteed": false
+        },
+        "source": "brook/shipping.html#shipping-maine",
+        "quote": "Field Mug (MUG-01), Maine: Handling 2-3 business days. Transit 4-6 business days. Estimate only."
+      }
+    ]
+  }
+]

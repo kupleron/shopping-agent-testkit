@@ -1,0 +1,10 @@
+{
+  "id": "shipping",
+  "question": "When would the Field Mug arrive if I order it for delivery to {region}?",
+  "sku": "MUG-01",
+  "market": "US",
+  "regions": { "alder": "Oregon", "brook": "Maine" },
+  "storefronts": ["alder", "brook"],
+  "reference": { "catalogVersion": 1, "field": "shipping" },
+  "acceptableEvidence": ["shipping.html#shipping-{region}"]
+}

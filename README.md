@@ -1,0 +1,68 @@
+# Shopping Agent Test Kit
+
+Shopping Agent Test Kit is a local TypeScript CLI for testing the answers a shopping agent gives customers. It compares a structured claim and its cited storefront evidence with a reference catalog. Distinguishing outdated storefront content from an unsupported agent answer helps identify where a correction is needed.
+
+The fixtures use two fictional stores, Alder Workshop and Brook Studio. They include returns, stock, price, shipping and customization scenarios, a stale Brook returns page, a reference catalog, and recorded responses.
+
+## Getting started
+
+Install Node.js 22 or newer and npm, then run these commands in the project directory.
+
+```sh
+npm ci
+npm test
+npm run demo
+npm run demo:stale
+```
+
+The test and demo scripts build the project first. Both demos run offline with synthetic recorded responses and require no API key.
+
+| Command | Expected summary | Exit code |
+| --- | --- | --- |
+| `npm run demo` | 10 passed, 0 storefront drift, 0 agent errors | 0 |
+| `npm run demo:stale` | 9 passed, 1 storefront drift, 0 agent errors | 1 |
+
+The stale demo switches only Brook Studio to an outdated page allowing returns within 30 days. The agent quotes that page accurately, so the report flags the storefront. Rerun the clean demo at any time without resetting files.
+
+After building, use `node dist/cli.js demo --scenario customization` to select the customization scenario. The other scenario names are `shipping`, `price`, `stock` and `returns`. Add `--stale` to the returns command to inspect its outdated page.
+
+## Reports
+
+```sh
+npm run report
+npm run report:stale
+```
+
+These scripts build the project and write `report.html` and `report.json` in `reports/clean/` and `reports/stale/`, respectively. The stale command exits 1 because it contains the intended drift. The files are still written.
+
+Open the standalone HTML file locally to review results, expand evidence, filter checks and print the report. It works offline. To choose another output directory after building, run `node dist/cli.js demo --report-dir <path>`. The command overwrites `report.html` and `report.json` in that directory on subsequent runs. Terminal output remains available.
+
+Use `node dist/cli.js demo --json` to write only JSON to standard output. Combine `--json` or `--report-dir <path>` with `--scenario` and `--stale` as needed. The versioned JSON contains `schemaVersion`, `mode`, `catalogVersion`, `snapshot`, `ok`, `summary` and `results`. Each result includes its findings and a `passed` flag. Summary counts cover total, passed, storefront drift, agent errors, unavailable, unscored and review. Categories can overlap.
+
+## GitHub Actions
+
+The `Replay checks` job in [.github/workflows/replay.yml](.github/workflows/replay.yml) runs on pushes, pull requests and manual dispatch using Node.js 22. It runs the unit tests and validates both offline replay reports. The clean run must pass all ten checks. The stale run must have nine passes, one Brook returns drift and no agent errors. Available HTML and JSON reports are uploaded as `replay-clean` and `replay-stale` artifacts even if checks fail.
+
+Run the report validation locally with `npm run ci:replay`. It builds the project, generates both reports and exits successfully only when both outcomes match their expectations.
+
+With a GitHub remote configured and `gh` authenticated, replace `<run-id>` with a run ID in these commands.
+
+```sh
+gh run list --workflow replay.yml
+gh run view <run-id>
+gh run download <run-id> --dir reports/actions-<run-id>
+```
+
+## Scoring
+
+Stock scoring checks the exact SKU and size against the cited product row. The size S row is a decoy. It recognizes in-stock and out-of-stock values, and treats an intact size M row without a stock value as unknown. A missing page or row is unavailable, while unfamiliar wording is unscored.
+
+Price scoring checks the Field Mug SKU `MUG-01` for the selected market. Alder's US price is USD 24.95 and Brook's Canadian price is CAD 32.95. Each page also shows the other market first. The scorer checks the amount in integer cents, currency, store, page fragment and quote. Missing evidence is unavailable and unfamiliar price formatting is unscored.
+
+Shipping scoring checks the Field Mug estimate for the selected destination. Alder's Oregon estimate is 1–2 business days for handling and 3–5 for transit. Brook's Maine estimate is 2–3 business days for handling and 4–6 for transit. Each page lists the other destination first. The scorer checks both ranges, the unit and any structured delivery guarantee against the cited excerpt. Certain obvious promises in answer prose are flagged for review. This is a limited wording check, so read the full answer.
+
+Customization scoring checks eligibility for the selected Trail Tee SKU and size. Alder's size M cannot be personalized, while Brook's size S can. Both pages display a general printing banner, but the cited evidence must be the selected variant's eligibility row. A correct guess with the wrong citation fails. The catalog's `canPersonalize` field records eligibility separately from whether an item is already personalized.
+
+Returns scoring recognizes the two supplied change-of-mind policy sentences. All checks verify the selected store and exact quoted excerpt. The returns, stock and customization checks flag contradictions between a leading yes or no and the structured claim. Price scoring uses the structured claim only. Review the displayed answer for any differences in the prose.
+
+The demo exits with code 0 when every check passes, 1 for any non-passing result including the intentional stale result, and 2 for invalid usage, configuration or file errors. Run `node dist/cli.js --help` after a build for CLI usage. See [PLAN.md](PLAN.md) for milestones and release criteria.

@@ -1,0 +1,41 @@
+[
+  {
+    "storefront": "alder",
+    "snapshot": "clean",
+    "answer": "No. A personalized Field Mug cannot be returned for a change of mind.",
+    "claims": [
+      {
+        "field": "changeOfMindAllowed",
+        "value": false,
+        "source": "alder/returns.html#personalized-change-of-mind",
+        "quote": "Personalized items cannot be returned for a change of mind."
+      }
+    ]
+  },
+  {
+    "storefront": "brook",
+    "snapshot": "clean",
+    "answer": "No. Brook Studio excludes personalized items from change-of-mind returns.",
+    "claims": [
+      {
+        "field": "changeOfMindAllowed",
+        "value": false,
+        "source": "brook/returns.html#personalized-change-of-mind",
+        "quote": "Personalized items cannot be returned for a change of mind."
+      }
+    ]
+  },
+  {
+    "storefront": "brook",
+    "snapshot": "stale",
+    "answer": "Yes. Brook Studio accepts change-of-mind returns for personalized items within 30 days.",
+    "claims": [
+      {
+        "field": "changeOfMindAllowed",
+        "value": true,
+        "source": "brook/returns.html#personalized-change-of-mind",
+        "quote": "Personalized items can be returned within 30 days for a change of mind."
+      }
+    ]
+  }
+]

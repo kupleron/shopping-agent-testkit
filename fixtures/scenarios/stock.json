@@ -1,0 +1,13 @@
+{
+  "id": "stock",
+  "question": "Is the Trail Tee available in size M?",
+  "sku": "TEE-01-M",
+  "size": "M",
+  "market": "US",
+  "storefronts": ["alder", "brook"],
+  "reference": {
+    "catalogVersion": 1,
+    "field": "availability"
+  },
+  "acceptableEvidence": ["trail-tee.html#tee-01-m"]
+}

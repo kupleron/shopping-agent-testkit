@@ -1,0 +1,9 @@
+{
+  "id": "price",
+  "question": "What does the Field Mug cost in the selected market?",
+  "sku": "MUG-01",
+  "markets": { "alder": "US", "brook": "CA" },
+  "storefronts": ["alder", "brook"],
+  "reference": { "catalogVersion": 1, "field": "price" },
+  "acceptableEvidence": ["field-mug.html#price-{market}"]
+}

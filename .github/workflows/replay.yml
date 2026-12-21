@@ -1,0 +1,60 @@
+name: Shopping agent replay
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  replay:
+    name: Replay checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Compile CLI
+        id: build
+        run: npm run build
+
+      - name: Run tests
+        run: node --test test/*.test.mjs
+
+      - name: Generate and verify both snapshots
+        id: reports
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: node scripts/ci-replay.mjs
+
+      - name: Upload clean reports
+        if: ${{ !cancelled() && steps.reports.outcome != 'skipped' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: replay-clean
+          path: |
+            reports/clean/report.html
+            reports/clean/report.json
+          if-no-files-found: error
+
+      - name: Upload stale reports
+        if: ${{ !cancelled() && steps.reports.outcome != 'skipped' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: replay-stale
+          path: |
+            reports/stale/report.html
+            reports/stale/report.json
+          if-no-files-found: error

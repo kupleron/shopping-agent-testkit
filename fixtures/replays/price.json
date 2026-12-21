@@ -1,0 +1,14 @@
+[
+  {
+    "storefront": "alder",
+    "snapshot": "clean",
+    "answer": "In the US market, the Field Mug costs USD 24.95.",
+    "claims": [{ "field": "price", "sku": "MUG-01", "market": "US", "value": { "amountMinor": 2495, "currency": "USD" }, "source": "alder/field-mug.html#price-us", "quote": "Field Mug (MUG-01), US: USD 24.95." }]
+  },
+  {
+    "storefront": "brook",
+    "snapshot": "clean",
+    "answer": "In the CA market, the Field Mug costs CAD 32.95.",
+    "claims": [{ "field": "price", "sku": "MUG-01", "market": "CA", "value": { "amountMinor": 3295, "currency": "CAD" }, "source": "brook/field-mug.html#price-ca", "quote": "Field Mug (MUG-01), CA: CAD 32.95." }]
+  }
+]
