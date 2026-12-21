@@ -2,6 +2,8 @@ node_modules/
 dist/
 /reports/
 /my-fixtures/
+/.agents/skills/shopping-agent-qa/
+/.claude/skills/shopping-agent-qa/
 /*.tgz
 *.log
 .env

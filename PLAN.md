@@ -95,3 +95,12 @@ In a separate live returns check, replacing Brook's policy with the stale page c
 The opt-in offline coverage examples compare an exact variant price with the catalog and with the evidence supplied to the agent. A range alone cannot establish the price of a particular variant. The report distinguishes an unsupported answer, an appropriate abstention, an answer supported by a matching variant record, and a missing evidence trace. See [Evidence Coverage](README.md#evidence-coverage) for commands and limitations.
 
 **Post-merge feedback** — Use the [report review exercise](docs/evidence-review.md) to find out whether a reviewer can choose a next action from one finding. Independent human feedback is pending.
+
+## Shopping agent QA skill — verification in progress
+
+The [project-local skill](docs/shopping-agent-qa.md) pairs skill 0.1.0 with CLI 0.2.0 at `dd10892`. Keep scoring and deterministic replay checks in the CLI. Test skill discovery, invocation and report interpretation separately in each developer agent.
+
+- Codex CLI 0.179.0 passed all five checks on Windows with Node.js 22. The natural stale request identified Brook Studio's old returns policy and zero agent errors.
+- Claude Code 2.1.345 listed the skill. Run the five behavior checks in an authenticated session before releasing the skill.
+
+Collect feedback on the QA workflow before adding a fixture-authoring skill or plugin distribution.
