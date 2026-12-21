@@ -96,11 +96,12 @@ The opt-in offline coverage examples compare an exact variant price with the cat
 
 **Post-merge feedback** — Use the [report review exercise](docs/evidence-review.md) to find out whether a reviewer can choose a next action from one finding. Independent human feedback is pending.
 
-## Shopping agent QA skill — verification in progress
+## Shopping agent QA skill — verified in Codex and OpenCode
 
 The [project-local skill](docs/shopping-agent-qa.md) pairs skill 0.1.0 with CLI 0.2.0 at `dd10892`. Keep scoring and deterministic replay checks in the CLI. Test skill discovery, invocation and report interpretation separately in each developer agent.
 
 - Codex CLI 0.179.0 passed all five checks on Windows with Node.js 22. The natural stale request identified Brook Studio's old returns policy and zero agent errors.
-- Claude Code 2.1.345 listed the skill. Run the five behavior checks in an authenticated session before releasing the skill.
+- OpenCode 2.4.3 passed the same five checks on Windows with Node.js 22 and `opencode/deepseek-v4.1-flash-free` as the developer model. It loaded the same `.agents/skills/` copy as Codex. Both hosts used offline shopping replays.
+- Claude Code 2.1.345 listed the skill. Its five behavior checks still need an authenticated session before we can claim Claude Code support.
 
 Collect feedback on the QA workflow before adding a fixture-authoring skill or plugin distribution.

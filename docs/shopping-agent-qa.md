@@ -1,6 +1,8 @@
 # Run shopping QA with a developer agent
 
-The [shopping-agent-qa skill](../skills/shopping-agent-qa/SKILL.md) helps Codex or Claude Code run a local replay, read the findings and show what needs fixing. The CLI scores recorded shopping answers. A developer agent may use a hosted model to interpret the results, so keep only fictional or explicitly approved data in its workspace. The skill never uses the live shopper adapters.
+The [shopping-agent-qa skill](../skills/shopping-agent-qa/SKILL.md) helps a developer agent run a local replay, read the findings and show what needs fixing. The CLI scores recorded shopping answers. The model you choose in your developer agent may run remotely, so use only fictional or explicitly approved data. The skill never uses the live shopper adapters.
+
+We verified the workflow in [Codex and OpenCode](../PLAN.md#shopping-agent-qa-skill--verified-in-codex-and-opencode). Claude Code listed the installed skill, but its behavior checks are pending.
 
 Skill **0.1.0** targets CLI **0.2.0** at [commit dd10892](https://github.com/kupleron/shopping-agent-testkit/tree/dd1089265608751d2e604875da893afbe342f65b). The CLI package is private. Use Git, Node.js 22 or newer and npm.
 
@@ -15,7 +17,7 @@ git -C ../shopping-qa-run switch --detach dd1089265608751d2e604875da893afbe342f6
 
 2. Copy the entire [Agent Skills](https://agentskills.io/specification) folder, including its [report guide](../skills/shopping-agent-qa/references/report-guide.md). Choose the command for your host. These commands refuse to replace existing files.
 
-**[Codex project skills](https://learn.chatgpt.com/docs/build-skills#where-codex-loads-local-skills)**
+**[Codex project skills](https://learn.chatgpt.com/docs/build-skills#where-codex-loads-local-skills) and [OpenCode project skills](https://opencode.ai/docs/skills/)**
 
 ```sh
 node -e "require('node:fs').cpSync('skills/shopping-agent-qa', '../shopping-qa-run/.agents/skills/shopping-agent-qa', { recursive: true, force: false, errorOnExist: true })"
@@ -43,6 +45,7 @@ Start a new agent session in `shopping-qa-run`. Keep the host copy local. It can
 First invoke the skill explicitly in your agent's chat.
 
 - Codex — `$shopping-agent-qa Run the clean shopping replay and link the report.`
+- OpenCode — `@shopping-agent-qa Run the clean shopping replay and link the report.`
 - Claude Code — `/shopping-agent-qa Run the clean shopping replay and link the report.`
 
 Then start a fresh session in the same directory and ask without naming the skill.
