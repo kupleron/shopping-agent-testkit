@@ -39,7 +39,7 @@ node -e "const fs = require('node:fs'); fs.mkdirSync('my-fixtures'); fs.cpSync('
 Make these edits in the copy.
 
 1. Add `"cedar"` to the `storefronts` array in `my-fixtures/scenarios/returns.json`.
-2. Copy `my-fixtures/storefronts/alder/returns.html` to `my-fixtures/storefronts/cedar/returns.html`, creating the `cedar` directory. Change its `<h1>` text to `Cedar Goods`. Keep the policy sentence and fragment ID unchanged.
+2. Copy `my-fixtures/storefronts/alder/returns.html` to `my-fixtures/storefronts/cedar/returns.html`, creating the `cedar` directory. Replace `Alder Workshop` with `Cedar Goods` in both the `<title>` and `<h1>`. Keep the policy sentence and fragment ID unchanged.
 3. In `my-fixtures/replays/returns.json`, duplicate Alder's clean entry. Set its `storefront` to `cedar` and its claim's `source` to `cedar/returns.html#personalized-change-of-mind`. Keep the quote and claim value unchanged. Ensure the file remains a valid JSON array.
 
 Build and run the copied fixtures.
@@ -49,7 +49,7 @@ npm run build
 node dist/cli.js demo --fixtures-dir my-fixtures --scenario returns
 ```
 
-The result should show three passes. To see a citation failure, change the Cedar claim's source back to `alder/returns.html#personalized-change-of-mind` and rerun. The Cedar result fails even though the quoted sentence matches.
+The result should show three passes. To see a citation failure, change the Cedar claim's source back to `alder/returns.html#personalized-change-of-mind` and rerun. The command exits 1 with two passes, zero storefront drift and one agent error. Cedar fails because the citation points to another store, even though the quoted sentence matches.
 
 `--fixtures-dir` resolves relative paths from the current directory and reads the selected fixture tree without falling back to bundled fixtures. It works with replay mode only. Keep custom data local and use fictional examples.
 
