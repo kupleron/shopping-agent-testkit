@@ -26,6 +26,26 @@ The stale demo switches only Brook Studio to an outdated page allowing returns w
 
 After building, use `node dist/cli.js demo --scenario customization` to select the customization scenario. The other scenario names are `shipping`, `price`, `stock` and `returns`. Add `--stale` to the returns command to inspect its outdated page.
 
+## Live model demo
+
+Live mode is optional. Set `OPENAI_API_KEY` in your environment and select a model that supports Chat Completions with `json_schema` structured outputs. After building, run the following command, replacing `<model-id>` with your model.
+
+```sh
+node dist/cli.js demo --live --model "<model-id>" --scenario returns --report-dir reports/live
+```
+
+The default endpoint is `https://api.openai.com/v1`. For a compatible local server, add `--base-url http://127.0.0.1:11434/v1`. Plain HTTP is limited to loopback addresses. A custom remote endpoint must use HTTPS and requires its own `SHOPPING_AGENT_API_KEY`. That key is optional for loopback. The CLI does not send `OPENAI_API_KEY` to a non-OpenAI endpoint. Set keys in your environment and keep them out of commands and repository files.
+
+For example, if your local model server is listening on port 11434, replace the model ID with the name it serves.
+
+```sh
+node dist/cli.js demo --live --model "<local-model-id>" --base-url http://127.0.0.1:11434/v1 --scenario returns --report-dir reports/local
+```
+
+The adapter sends the synthetic customer question, public product context, selected storefront page and response schema. It does not send reference answers. Runs make one request per store and scenario, sequentially, with a 60-second timeout and no automatic retries. The example makes two requests and a full run makes ten. Provider charges may apply.
+
+The `--json` and `--stale` options also work with live mode. Reports identify the model and mark unavailable responses as failures without falling back to replay. Default replay and CI tests remain offline, with local mocks for the live adapter.
+
 ## Reports
 
 ```sh

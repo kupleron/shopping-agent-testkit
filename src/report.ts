@@ -19,7 +19,8 @@ export function buildReport(run: Run) {
   const summary = summarize(run);
   return {
     schemaVersion: 1,
-    mode: "replay",
+    mode: run.mode,
+    ...(run.model === undefined ? {} : { model: run.model }),
     catalogVersion: run.catalogVersion,
     snapshot: run.snapshot,
     ok: summary.passed === summary.total,

@@ -2,3 +2,5 @@ node_modules/
 dist/
 /reports/
 *.log
+.env
+.env.*

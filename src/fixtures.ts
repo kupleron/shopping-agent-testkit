@@ -131,9 +131,7 @@ export function loadCases(read: Reader, selected: readonly Scenario[]) {
   return { catalogVersion: version, cases };
 }
 
-const replaySchema = z.object({
-  storefront: identifier,
-  snapshot: z.enum(["clean", "stale"]),
+export const responseSchema = z.object({
   answer: text,
   claims: z.array(z.object({
     field: z.string(), value: z.unknown(), source: z.string(), quote: z.string(),
@@ -147,7 +145,7 @@ export function replay(read: Reader, scenario: Scenario, storefront: string, sna
     .parse(JSON.parse(read(`replays/${scenario}.json`)));
   const selected = rows.filter(row => row.storefront === storefront && row.snapshot === snapshot);
   if (selected.length !== 1) throw new Error(`Expected one ${snapshot} replay for ${storefront}, found ${selected.length}.`);
-  const { answer, claims } = replaySchema.parse(selected[0]);
+  const { answer, claims } = responseSchema.parse(selected[0]);
   return { answer, claims };
 }
 

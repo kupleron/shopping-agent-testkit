@@ -21,7 +21,7 @@ button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px soli
 h1,h2,h3,h4,p,blockquote{margin:0}
 h1{font-size:clamp(28px,4vw,38px);line-height:1.1;letter-spacing:-.04em;font-weight:700}
 .meta{display:flex;flex-wrap:wrap;gap:8px;color:var(--muted);font-size:12px;font-weight:600}
-.meta span{border:1px solid var(--line);padding:5px 9px;border-radius:3px;background:#fff}
+.meta span{border:1px solid var(--line);padding:5px 9px;border-radius:3px;background:#fff;overflow-wrap:anywhere}
 .overview{background:var(--pine);color:#fff;padding:27px 30px;display:grid;grid-template-columns:minmax(240px,2fr) repeat(3,minmax(100px,1fr));gap:26px;align-items:center;border-radius:4px}
 .lead{min-width:0}
 .score{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}

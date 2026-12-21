@@ -3,7 +3,8 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { scenarios } from "./model.js";
-import { runDemo } from "./runner.js";
+import { runDemo, runLive } from "./runner.js";
+import { createLiveAdapter } from "./live.js";
 import { buildReport } from "./report.js";
 import { renderHtml } from "./html.js";
 import { formatReport } from "./terminal.js";
@@ -18,13 +19,16 @@ if (args.length === 1 && (args[0] === "--version" || args[0] === "-v")) {
 
 Usage: shopping-agent-testkit demo [--scenario ${scenarios.join("|")}] [--stale]
                                   [--json] [--report-dir <path>]
+                                  [--live --model <id> [--base-url <url>]]
        shopping-agent-testkit --help | --version
 
 Replay returns, stock, price, shipping and customization questions against two local storefronts.
 Use --scenario to run just one question.
 Use --stale to demonstrate one outdated Brook Studio policy (exit 1).
 Use --json for machine-readable output on stdout.
-Use --report-dir to write report.json and report.html, including failed checks.`);
+Use --report-dir to write report.json and report.html, including failed checks.
+Use --live to send one request per check to a Chat Completions model (may incur charges).
+The default live endpoint uses OPENAI_API_KEY. Other endpoints use SHOPPING_AGENT_API_KEY.`);
 } else if (args[0] === "demo") {
   try {
     const { values } = parseArgs({
@@ -32,6 +36,7 @@ Use --report-dir to write report.json and report.html, including failed checks.`
       options: {
         stale: { type: "boolean" }, scenario: { type: "string" },
         json: { type: "boolean" }, "report-dir": { type: "string" },
+        live: { type: "boolean" }, model: { type: "string" }, "base-url": { type: "string" },
       },
     });
     const scenario = scenarios.find(key => key === values.scenario);
@@ -40,7 +45,13 @@ Use --report-dir to write report.json and report.html, including failed checks.`
     }
     const directory = values["report-dir"];
     if (directory !== undefined && !directory.trim()) throw new Error("A report directory is required.");
-    const run = runDemo(values.stale ? "stale" : "clean", { scenario });
+    if (!values.live && (values.model !== undefined || values["base-url"] !== undefined)) {
+      throw new Error("--model and --base-url require --live.");
+    }
+    const snapshot = values.stale ? "stale" : "clean";
+    const run = values.live
+      ? await runLive(snapshot, { scenario, ...createLiveAdapter(values.model, values["base-url"]) })
+      : runDemo(snapshot, { scenario });
     const report = buildReport(run);
     const json = values.json || directory ? JSON.stringify(report, null, 2) : "";
     if (directory) {

@@ -138,6 +138,9 @@ function metric(label: string, value: number) {
 
 export function renderHtml(report: Report): string {
   const { summary, results } = report;
+  const live = report.mode === "live";
+  const mode = live ? `<span>Live model · ${escape(report.model ?? "unspecified")}</span>` : "";
+  const heading = live ? "Live model report" : "Replay report";
   const stores = new Map(results.map(r => [r.storefront, r.name]));
   const other = results.filter(r => flags(r).includes("other")).length;
   const segments = results.map(r => {
@@ -151,7 +154,7 @@ export function renderHtml(report: Report): string {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-${hash}'; base-uri 'none'; form-action 'none'">
-<title>${summary.passed}/${summary.total} passed · Shopping Agent Test Kit</title>
+<title>${summary.passed}/${summary.total} passed · ${live ? "Live model · " : ""}Shopping Agent Test Kit</title>
 <style>${styles}</style>
 </head>
 <body>
@@ -161,8 +164,8 @@ export function renderHtml(report: Report): string {
 </div></header>
 <main class="wrap">
   <div class="intro flex">
-    <h1>Replay report</h1>
-    <div class="meta"><span>Catalog v${report.catalogVersion}</span><span>${report.snapshot === "stale" ? "Stale" : "Clean"} snapshot</span></div>
+    <h1>${heading}</h1>
+    <div class="meta">${mode}<span>Catalog v${report.catalogVersion}</span><span>${report.snapshot === "stale" ? "Stale" : "Clean"} snapshot</span></div>
   </div>
   <section class="overview" aria-label="Run summary">
     <div class="lead">
@@ -194,7 +197,7 @@ export function renderHtml(report: Report): string {
     <p id="empty" hidden>No checks match these filters.</p>
   </section>
   <footer class="flex">
-    <p>Offline replay of synthetic answers. Scores cover structured claims. Review the full answer for context.</p>
+    <p>${live ? "Live model responses. Scores cover structured claims. Review the full answer for context." : "Offline replay of synthetic answers. Scores cover structured claims. Review the full answer for context."}</p>
     <span id="count" role="status"></span>
   </footer>
 </main>

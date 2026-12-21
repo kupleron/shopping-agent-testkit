@@ -73,10 +73,13 @@ The GitHub Actions workflow in `.github/workflows/replay.yml` runs the `Replay c
 
 **Done when** all five questions pass on both stores, and the stale run gives nine passes and one Brook drift. Wrong-source tests must fail even when values match.
 
-## 7. Validate before release
+## 7. Live model adapter
 
-- **Next** add one opt-in live adapter with the same input and output contract. No live credentials or network calls in the default run. Keep live results outside the merge gate.
-- Verify the quickstart from a clean clone. Ask one developer to add a scenario for an existing fact type using the README alone. Record where they get stuck.
+The opt-in adapter uses Chat Completions structured outputs and the same scoring contract. Replay remains the default and the merge gate. See the [live model demo](README.md#live-model-demo) for configuration, request counts and endpoint requirements.
+
+## 8. Validate before release
+
+- **Next** verify the quickstart from a clean clone. Ask one developer to add a scenario for an existing fact type using the README alone. Record where they get stuck.
 - Choose a license before publishing. Keep the package private until publication is approved. Consider hosting a public sample report separately.
 
 **Scope** — Use fictional local fixtures only. Leave checkout, customer data, public crawling, site changes, dashboards and monitoring outside v0.1.

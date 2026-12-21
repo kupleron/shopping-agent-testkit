@@ -1,11 +1,29 @@
 import { extractEvidence, loadCases, readFixture, replay, type Reader } from "./fixtures.js";
-import { scenarios, type AgentRequest, type CaseInput, type Response, type Result, type Run, type Scenario, type Snapshot } from "./model.js";
+import {
+  LiveAdapterError,
+  scenarios,
+  type AgentRequest,
+  type CaseInput,
+  type Response,
+  type Result,
+  type Run,
+  type Scenario,
+  type Snapshot,
+} from "./model.js";
 import { scoreCustomization, scorePrice, scoreReturns, scoreShipping, scoreStock } from "./scorer.js";
 
 interface Options {
   scenario?: Scenario;
   read?: Reader;
+}
+
+interface ReplayOptions extends Options {
   adapter?: (request: AgentRequest) => Response;
+}
+
+interface LiveOptions extends Options {
+  model: string;
+  adapter: (request: AgentRequest, scenario: Scenario) => Promise<Response>;
 }
 
 export function passed(result: Result): boolean {
@@ -26,40 +44,81 @@ function evaluate(input: CaseInput) {
   }
 }
 
-export function runDemo(snapshot: Snapshot = "clean", options: Options = {}): Run {
-  const { read = readFixture, adapter } = options;
-  const { catalogVersion, cases } = loadCases(read, options.scenario ? [options.scenario] : scenarios);
-  const results = cases.map(({ question, market, product, storefront, input }): Result => {
-    const { scenario } = input;
-    // Only Brook's returns page changes. A missing override must not fall back to a clean page.
-    const stale = snapshot === "stale" && scenario === "returns" && storefront === "brook";
-    const selected = stale ? "stale" : "clean";
-    const [pagePath, fragment] = input.source.split("#");
-    let name = storefront;
-    let html: string | undefined;
-    try {
-      html = read(`${stale ? "overrides/stale" : "storefronts"}/${pagePath}`);
-      const page = extractEvidence(html, fragment);
-      name = page.name || name;
-      input.excerpt = page.excerpt;
-    } catch (error) {
-      input.unavailable = `Evidence unavailable for ${input.source}. ${detail(error)}`;
-    }
+type StorefrontCase = ReturnType<typeof loadCases>["cases"][number];
 
-    if (html !== undefined && input.excerpt !== undefined) {
+interface PreparedCase {
+  context: Pick<Result, "question" | "storefront" | "name" | "snapshot">;
+  input: CaseInput;
+  request?: AgentRequest;
+}
+
+function prepareCase(
+  { question, market, product, storefront, input }: StorefrontCase,
+  snapshot: Snapshot,
+  read: Reader,
+): PreparedCase {
+  // Only Brook's returns page changes. A missing override must not fall back to a clean page.
+  const stale = snapshot === "stale" && input.scenario === "returns" && storefront === "brook";
+  const selected = stale ? "stale" : "clean";
+  const [pagePath, fragment] = input.source.split("#");
+  try {
+    const html = read(`${stale ? "overrides/stale" : "storefronts"}/${pagePath}`);
+    const page = extractEvidence(html, fragment);
+    return {
+      context: { question, storefront, name: page.name || storefront, snapshot: selected },
+      input: { ...input, excerpt: page.excerpt },
+      request: {
+        question, market, product: { ...product }, storefront, page: { path: pagePath, html },
+        ...(input.scenario === "shipping" && { region: input.region }),
+      },
+    };
+  } catch (error) {
+    return {
+      context: { question, storefront, name: storefront, snapshot: selected },
+      input: { ...input, unavailable: `Evidence unavailable for ${input.source}. ${detail(error)}` },
+    };
+  }
+}
+
+function scoreCase({ context, input }: PreparedCase): Result {
+  return { ...context, ...input, ...evaluate(input) };
+}
+
+export function runDemo(snapshot: Snapshot = "clean", options: ReplayOptions = {}): Run {
+  const { read = readFixture, scenario, adapter } = options;
+  const { catalogVersion, cases } = loadCases(read, scenario ? [scenario] : scenarios);
+  const results = cases.map(item => {
+    const prepared = prepareCase(item, snapshot, read);
+    const { context, input, request } = prepared;
+    if (request) {
       try {
         input.response = adapter
-          ? adapter({
-              question, market, product: { ...product }, storefront, page: { path: pagePath, html },
-              ...(input.scenario === "shipping" && { region: input.region }),
-            })
-          : replay(read, scenario, storefront, selected);
+          ? adapter(request)
+          : replay(read, input.scenario, context.storefront, context.snapshot);
       } catch (error) {
         input.unavailable = `Adapter unavailable. ${detail(error)}`;
       }
     }
-    return { question, storefront, name, snapshot: selected, ...input, ...evaluate(input) };
+    return scoreCase(prepared);
   });
+  return { mode: "replay", catalogVersion, snapshot, results };
+}
 
-  return { catalogVersion, snapshot, results };
+export async function runLive(snapshot: Snapshot, options: LiveOptions): Promise<Run> {
+  const { read = readFixture, scenario, model, adapter } = options;
+  const { catalogVersion, cases } = loadCases(read, scenario ? [scenario] : scenarios);
+  const results: Result[] = [];
+  for (const item of cases) {
+    const prepared = prepareCase(item, snapshot, read);
+    const { input, request } = prepared;
+    if (request) {
+      try {
+        input.response = await adapter(request, input.scenario);
+      } catch (error) {
+        input.unavailable = error instanceof LiveAdapterError ? error.message : "Live request failed.";
+      }
+    }
+    results.push(scoreCase(prepared));
+  }
+  return { mode: "live", model, catalogVersion, snapshot, results };
 }

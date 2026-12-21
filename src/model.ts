@@ -14,6 +14,9 @@ export interface Response {
   claims: Claim[];
 }
 
+// Only sanitized, adapter-controlled messages may be included in live reports.
+export class LiveAdapterError extends Error {}
+
 interface Evidence {
   source: string;
   excerpt?: string;
@@ -104,6 +107,8 @@ export type Result = CaseInput & Score & {
 };
 
 export interface Run {
+  mode: "replay" | "live";
+  model?: string;
   catalogVersion: number;
   snapshot: Snapshot;
   results: Result[];
