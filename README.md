@@ -70,6 +70,14 @@ Codex sends the fictional storefront prompts to a hosted model and uses your Cod
 
 Each check starts one ephemeral, read-only Codex execution with a 120-second timeout. The integration skips user configuration and uses your existing sign-in. Reports label the default selection `codex:default` or show the requested model as `codex:<model-id>`. The returns example runs two checks. Omitting `--scenario` runs all ten.
 
+To try the stale returns policy, run two additional live checks.
+
+```sh
+node dist/cli.js demo --live --codex --scenario returns --stale --report-dir reports/codex-stale
+```
+
+The stale Brook page conflicts with the reference catalog, so the command exits 1. If Codex cites the stale policy accurately, the report marks the storefront as drift and the agent claim as supported. Model responses can vary.
+
 ### Chat Completions
 
 Set `OPENAI_API_KEY` in your environment and select a model that supports Chat Completions with `json_schema` structured outputs. After building, run the following command, replacing `<model-id>` with your model.

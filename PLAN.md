@@ -77,7 +77,9 @@ The GitHub Actions workflow in `.github/workflows/replay.yml` runs the `Replay c
 
 The opt-in adapters use Chat Completions structured outputs or the Codex CLI with the same scoring contract. Replay remains the default and the merge gate. See the [live model demo](README.md#live-model-demo) for configuration and request counts.
 
-All ten checks passed across five separate clean scenario runs with Codex CLI 0.179.0 using its default model. Every answer cited the correct store's exact evidence. Brook's size M stock was reported as unknown, and shipping estimates were described without a delivery guarantee. The live trial did not cover the stale snapshot.
+All ten checks passed across five separate clean scenario runs with Codex CLI 0.179.0 using its default model. Every answer cited the correct store's exact evidence. Brook's size M stock was reported as unknown, and shipping estimates were described without a delivery guarantee.
+
+In a separate live returns check, replacing Brook's policy with the stale page changed Codex's answer from no to yes within 30 days. Both stores' pages supported the answers. Only Brook's page contradicted the catalog, so the command reported one storefront drift, zero agent errors and exit code 1.
 
 ## 8. Validate before release
 
