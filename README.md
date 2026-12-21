@@ -115,3 +115,7 @@ Customization scoring checks eligibility for the selected Trail Tee SKU and size
 Returns scoring recognizes the two supplied change-of-mind policy sentences. All checks verify the selected store and exact quoted excerpt. The returns, stock and customization checks flag contradictions between a leading yes or no and the structured claim. Price scoring uses the structured claim only. Review the displayed answer for any differences in the prose.
 
 The demo exits with code 0 when every check passes, 1 for any non-passing result including the intentional stale result, and 2 for invalid usage, configuration or file errors. Run `node dist/cli.js --help` after a build for CLI usage. See [PLAN.md](PLAN.md) for milestones and release criteria.
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).

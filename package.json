@@ -2,6 +2,7 @@
   "name": "shopping-agent-testkit",
   "description": "Replay shopping questions against fictional storefronts and check structured answers against catalog facts and cited evidence.",
   "version": "0.1.0-dev.0",
+  "license": "MIT",
   "private": true,
   "files": [
     "dist/*.js",
