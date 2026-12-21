@@ -30,6 +30,10 @@ The stale demo switches only Brook Studio to an outdated page allowing returns w
 
 After building, use `node dist/cli.js demo --scenario customization` to select the customization scenario. The other scenario names are `shipping`, `price`, `stock` and `returns`. Add `--stale` to the returns command to inspect its outdated page.
 
+## Run QA with a developer agent
+
+The optional [shopping-agent-qa skill](docs/shopping-agent-qa.md) guides a developer agent through an offline replay. It reads the CLI report, quotes the evidence and explains whether to fix the storefront, investigate the answer or collect more evidence. Codex and OpenCode passed the [five host checks](docs/shopping-agent-qa.md#verify-each-host-before-release) using the same project-local skill. Claude Code verification is pending.
+
 ## Evidence Coverage
 
 Taking part in the [report review](docs/evidence-review.md)? Start there before reading the examples below.
