@@ -1,6 +1,6 @@
-# Shopping Agent Test Kit v0.1
+# Shopping Agent Test Kit plan
 
-[Local setup](README.md#getting-started) · [Reports](README.md#reports) · [GitHub Actions](README.md#github-actions)
+[Local setup](README.md#getting-started) · [Reports](README.md#reports) · [GitHub Actions](README.md#github-actions) · [Changelog](CHANGELOG.md)
 
 **All five scenarios implemented** — Run customer questions against two stores. A stale policy shows why a faithful answer can still mislead a customer.
 
@@ -85,12 +85,12 @@ In a separate live returns check, replacing Brook's policy with the stale page c
 
 - **Verified** the offline quickstart and report commands from a fresh private clone with no model credentials. The clean run passed all ten checks. Only Brook's returns policy drifted in the stale run.
 - **Fixed** two gaps found during the trial. A fresh package could omit the compiled CLI, so `npm pack` now builds first and CI checks the installed CLI. The original README didn't explain how to extend a scenario while preserving the baseline. The [new walkthrough](README.md#add-a-replay-case) and regression test cover a third store and a wrong citation using a separate fixture directory.
-- **Release candidate** `0.1.0-rc.1` is available from source under the [MIT License](LICENSE). npm publication remains disabled.
+- **Version 0.2.0** builds on the earlier `0.1.0-rc.1` source under the [MIT License](LICENSE). npm publication remains disabled. See the [changelog](CHANGELOG.md) for its scope.
 - **Follow-up** collect feedback from an independent developer using the [onboarding trial](docs/developer-trial.md). The automated check covers the behavior. The human trial is still pending.
 
 **Scope** — Use fictional local fixtures only. Leave checkout, customer data, public crawling, site changes, dashboards and monitoring outside v0.1.
 
-## Evidence Coverage — v0.2 target
+## Evidence Coverage — v0.2
 
 The opt-in offline coverage examples compare an exact variant price with the catalog and with the evidence supplied to the agent. A range alone cannot establish the price of a particular variant. The report distinguishes an unsupported answer, an appropriate abstention, an answer supported by a matching variant record, and a missing evidence trace. See [Evidence Coverage](README.md#evidence-coverage) for commands and limitations.
 

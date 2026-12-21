@@ -4,6 +4,8 @@ Shopping Agent Test Kit is a local TypeScript CLI for testing the answers a shop
 
 The fixtures use two fictional stores, Alder Workshop and Brook Studio. They include returns, stock, price, shipping and customization scenarios, a stale Brook returns page, a reference catalog, and recorded responses.
 
+[Changelog](CHANGELOG.md) · [Release notes and demo instructions](docs/releases/v0.2.0.md)
+
 ## Getting started
 
 Install Git, Node.js 22 or newer and npm. No GitHub account or model credentials are needed for the offline demo. If you already have the source, start with `npm ci` in the project directory.
