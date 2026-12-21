@@ -27,9 +27,9 @@ jobs:
 
       - run: npm ci
 
-      - name: Compile CLI
+      - name: Build and pack CLI from a clean checkout
         id: build
-        run: npm run build
+        run: npm pack --pack-destination "$RUNNER_TEMP"
 
       - name: Run tests
         run: node --test test/*.test.mjs
@@ -38,6 +38,18 @@ jobs:
         id: reports
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: node scripts/ci-replay.mjs
+
+      - name: Check installed CLI outside the checkout
+        run: |
+          cd "$(mktemp -d)"
+          npm install --ignore-scripts --no-audit --no-fund "$RUNNER_TEMP"/shopping-agent-testkit-*.tgz
+          cli=./node_modules/.bin/shopping-agent-testkit
+          "$cli" demo --json > clean.json
+          status=0
+          "$cli" demo --stale --json > stale.json || status=$?
+          test "$status" -eq 1
+          cmp clean.json "$GITHUB_WORKSPACE/reports/clean/report.json"
+          cmp stale.json "$GITHUB_WORKSPACE/reports/stale/report.json"
 
       - name: Upload clean reports
         if: ${{ !cancelled() && steps.reports.outcome != 'skipped' }}

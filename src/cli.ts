@@ -19,11 +19,12 @@ if (args.length === 1 && (args[0] === "--version" || args[0] === "-v")) {
 
 Usage: shopping-agent-testkit demo [--scenario ${scenarios.join("|")}] [--stale]
                                   [--json] [--report-dir <path>]
-                                  [--live --model <id> [--base-url <url>]]
+                                  [--fixtures-dir <path> | --live --model <id> [--base-url <url>]]
        shopping-agent-testkit --help | --version
 
 Replay returns, stock, price, shipping and customization questions against two local storefronts.
 Use --scenario to run just one question.
+Use --fixtures-dir to replay a local fixture directory in place of the built-in fixtures.
 Use --stale to demonstrate one outdated Brook Studio policy (exit 1).
 Use --json for machine-readable output on stdout.
 Use --report-dir to write report.json and report.html, including failed checks.
@@ -36,6 +37,7 @@ The default live endpoint uses OPENAI_API_KEY. Other endpoints use SHOPPING_AGEN
       options: {
         stale: { type: "boolean" }, scenario: { type: "string" },
         json: { type: "boolean" }, "report-dir": { type: "string" },
+        "fixtures-dir": { type: "string" },
         live: { type: "boolean" }, model: { type: "string" }, "base-url": { type: "string" },
       },
     });
@@ -45,13 +47,19 @@ The default live endpoint uses OPENAI_API_KEY. Other endpoints use SHOPPING_AGEN
     }
     const directory = values["report-dir"];
     if (directory !== undefined && !directory.trim()) throw new Error("A report directory is required.");
+    const fixtures = values["fixtures-dir"];
+    if (fixtures !== undefined && !fixtures.trim()) throw new Error("--fixtures-dir requires a directory.");
+    if (fixtures && values.live) throw new Error("--fixtures-dir is only available for offline replay.");
     if (!values.live && (values.model !== undefined || values["base-url"] !== undefined)) {
       throw new Error("--model and --base-url require --live.");
     }
     const snapshot = values.stale ? "stale" : "clean";
     const run = values.live
       ? await runLive(snapshot, { scenario, ...createLiveAdapter(values.model, values["base-url"]) })
-      : runDemo(snapshot, { scenario });
+      : runDemo(snapshot, {
+          scenario,
+          read: fixtures ? path => readFileSync(join(fixtures, path), "utf8") : undefined,
+        });
     const report = buildReport(run);
     const json = values.json || directory ? JSON.stringify(report, null, 2) : "";
     if (directory) {

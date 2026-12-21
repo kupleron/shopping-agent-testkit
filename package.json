@@ -1,7 +1,13 @@
 {
   "name": "shopping-agent-testkit",
+  "description": "Replay shopping questions against fictional storefronts and check structured answers against catalog facts and cited evidence.",
   "version": "0.1.0-dev.0",
   "private": true,
+  "files": [
+    "dist/*.js",
+    "fixtures/**/*.json",
+    "fixtures/**/*.html"
+  ],
   "type": "module",
   "engines": {
     "node": ">=22"
@@ -11,6 +17,7 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
+    "prepack": "npm run build",
     "demo": "npm run build && node dist/cli.js demo",
     "demo:stale": "npm run build && node dist/cli.js demo --stale",
     "report": "npm run build && node dist/cli.js demo --report-dir reports/clean",

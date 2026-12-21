@@ -6,16 +6,18 @@ The fixtures use two fictional stores, Alder Workshop and Brook Studio. They inc
 
 ## Getting started
 
-Install Node.js 22 or newer and npm, then run these commands in the project directory.
+Install Node.js 22 or newer and npm. To clone the private repository, sign in to GitHub CLI with an account that has access. If you already have the source, start with `npm ci` in the project directory.
 
 ```sh
+gh repo clone kupleron/shopping-agent-testkit
+cd shopping-agent-testkit
 npm ci
 npm test
 npm run demo
 npm run demo:stale
 ```
 
-The test and demo scripts build the project first. Both demos run offline with synthetic recorded responses and require no API key.
+`npm ci` downloads dependencies and needs registry access unless they are cached. The test and demo scripts build the project first. Both demos run offline with synthetic recorded responses and require no API key. The stale demo intentionally exits 1 after reporting drift.
 
 | Command | Expected summary | Exit code |
 | --- | --- | --- |
@@ -25,6 +27,31 @@ The test and demo scripts build the project first. Both demos run offline with s
 The stale demo switches only Brook Studio to an outdated page allowing returns within 30 days. The agent quotes that page accurately, so the report flags the storefront. Rerun the clean demo at any time without resetting files.
 
 After building, use `node dist/cli.js demo --scenario customization` to select the customization scenario. The other scenario names are `shipping`, `price`, `stock` and `returns`. Add `--stale` to the returns command to inspect its outdated page.
+
+## Add a replay case
+
+This example adds a fictional third store to the existing returns scenario. It uses a separate fixture copy and leaves the scorer and baseline fixtures untouched. From the project directory, copy the fixtures. The command fails if `my-fixtures` already exists.
+
+```sh
+node -e "const fs = require('node:fs'); fs.mkdirSync('my-fixtures'); fs.cpSync('fixtures', 'my-fixtures', { recursive: true })"
+```
+
+Make these edits in the copy.
+
+1. Add `"cedar"` to the `storefronts` array in `my-fixtures/scenarios/returns.json`.
+2. Copy `my-fixtures/storefronts/alder/returns.html` to `my-fixtures/storefronts/cedar/returns.html`, creating the `cedar` directory. Change its `<h1>` text to `Cedar Goods`. Keep the policy sentence and fragment ID unchanged.
+3. In `my-fixtures/replays/returns.json`, duplicate Alder's clean entry. Set its `storefront` to `cedar` and its claim's `source` to `cedar/returns.html#personalized-change-of-mind`. Keep the quote and claim value unchanged. Ensure the file remains a valid JSON array.
+
+Build and run the copied fixtures.
+
+```sh
+npm run build
+node dist/cli.js demo --fixtures-dir my-fixtures --scenario returns
+```
+
+The result should show three passes. To see a citation failure, change the Cedar claim's source back to `alder/returns.html#personalized-change-of-mind` and rerun. The Cedar result fails even though the quoted sentence matches.
+
+`--fixtures-dir` resolves relative paths from the current directory and reads the selected fixture tree without falling back to bundled fixtures. It works with replay mode only. Keep custom data local and use fictional examples.
 
 ## Live model demo
 
@@ -64,6 +91,8 @@ Use `node dist/cli.js demo --json` to write only JSON to standard output. Combin
 The `Replay checks` job in [.github/workflows/replay.yml](.github/workflows/replay.yml) runs on pushes, pull requests and manual dispatch using Node.js 22. It runs the unit tests and validates both offline replay reports. The clean run must pass all ten checks. The stale run must have nine passes, one Brook returns drift and no agent errors. Available HTML and JSON reports are uploaded as `replay-clean` and `replay-stale` artifacts even if checks fail.
 
 Run the report validation locally with `npm run ci:replay`. It builds the project, generates both reports and exits successfully only when both outcomes match their expectations.
+
+`npm pack` builds the CLI before creating the package archive. CI also installs and checks the archive in a separate directory.
 
 With a GitHub remote configured and `gh` authenticated, replace `<run-id>` with a run ID in these commands.
 
